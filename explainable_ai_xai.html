@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explainable AI (XAI): Transparency, Validation & Trust | Mohammed Amer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --card: #ffffff;
+    --border: #e5e3de;
+    --text: #1c1b18;
+    --muted: #6b6860;
+    --dark: #1a1a2e;
+    --accent:  #0ea5e9;
+    --accent2: #6366f1;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --accent6: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── HERO ────────────────────────────────────── */
+  .hero {
+    background: var(--dark);
+    color: #fff;
+    padding: 56px 48px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; right: -80px; top: -80px;
+    width: 420px; height: 420px; border-radius: 50%;
+    background: rgba(99,102,241,0.14);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; left: 55%; bottom: -70px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: rgba(16,185,129,0.10);
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 2.5px;
+    text-transform: uppercase; color: rgba(255,255,255,0.45);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 50px; font-weight: 900;
+    line-height: 1.1; letter-spacing: -1px; max-width: 820px;
+  }
+  .hero h1 span { color: #a5b4fc; }
+  .hero-sub {
+    margin-top: 18px; font-size: 15px;
+    color: rgba(255,255,255,0.6); max-width: 660px; line-height: 1.75;
+  }
+  .hero-meta {
+    margin-top: 32px; display: flex; gap: 28px;
+    font-size: 13px; color: rgba(255,255,255,0.45);
+    font-family: 'DM Mono', monospace; flex-wrap: wrap;
+  }
+  .hero-meta strong { color: #a5b4fc; font-weight: 500; }
+
+  /* ── SECTION LABEL ───────────────────────────── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 20px; padding-top: 4px;
+  }
+
+  /* ── PIPELINE SECTION (Challenges) ───────────── */
+  .pipeline-section {
+    padding: 52px 48px 44px;
+    background: #f2f0ec;
+    border-bottom: 1px solid var(--border);
+  }
+  .pipeline-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px; letter-spacing: -0.3px;
+  }
+  .pipeline-desc {
+    font-size: 14px; color: var(--muted);
+    margin-bottom: 32px; max-width: 680px; line-height: 1.7;
+  }
+  .pipeline-steps { display: flex; flex-direction: column; gap: 0; }
+  .pipeline-step { display: flex; align-items: stretch; gap: 0; position: relative; }
+  .pipeline-step + .pipeline-step .step-connector { display: block; }
+  .step-connector {
+    display: none; position: absolute;
+    left: 31px; top: -22px;
+    width: 2px; height: 22px;
+    background: linear-gradient(to bottom, transparent, #c8c6c0);
+    z-index: 0;
+  }
+  .step-num-col {
+    display: flex; flex-direction: column; align-items: center;
+    width: 64px; flex-shrink: 0; padding-top: 18px; position: relative;
+  }
+  .step-circle {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; font-weight: 500;
+    color: #fff; z-index: 1; flex-shrink: 0;
+  }
+  .step-line { width: 2px; flex: 1; min-height: 24px; margin-top: 4px; background: #ddd; }
+  .pipeline-step:last-child .step-line { display: none; }
+  .step-body {
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 22px 20px;
+    margin-left: 16px; margin-bottom: 16px;
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px; font-weight: 700;
+    letter-spacing: -0.2px; margin-bottom: 6px;
+  }
+  .step-text { font-size: 13.5px; line-height: 1.7; color: #3a3a38; margin-bottom: 10px; }
+  .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 500;
+  }
+  .step-cost {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px; margin-top: 8px; border: 1px solid;
+  }
+
+  /* ── ORG TECHNIQUE CARDS ─────────────────────── */
+  .models-section {
+    padding: 52px 48px;
+    background: var(--bg);
+  }
+  .models-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px; letter-spacing: -0.3px;
+  }
+  .models-desc {
+    font-size: 14px; color: var(--muted);
+    margin-bottom: 32px; max-width: 640px; line-height: 1.7;
+  }
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .model-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .model-card-top { padding: 20px 22px 0; display: flex; align-items: center; gap: 14px; }
+  .model-logo {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .model-org {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
+  }
+  .model-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+  }
+  .model-body { padding: 16px 22px 6px; flex: 1; }
+  .stat-rows { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .stat-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .stat-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .stat-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .stat-bar-wrap { height: 4px; background: #eee; border-radius: 2px; margin-top: 3px; overflow: hidden; }
+  .stat-bar { height: 100%; border-radius: 2px; }
+  .model-note {
+    font-size: 12.5px; color: var(--muted);
+    line-height: 1.65; margin-top: 4px;
+    padding: 0 22px 18px;
+  }
+  .model-accent { height: 3px; margin-top: auto; }
+
+  /* ── METRICS CARDS ───────────────────────────── */
+  .cost-section {
+    padding: 52px 48px;
+    background: #f2f0ec;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .cost-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px; letter-spacing: -0.3px;
+  }
+  .cost-desc {
+    font-size: 14px; color: var(--muted);
+    margin-bottom: 32px; max-width: 640px; line-height: 1.7;
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .cost-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+  }
+  .cost-icon { font-size: 28px; margin-bottom: 12px; }
+  .cost-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+  .cost-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700; margin-bottom: 10px;
+  }
+  .cost-text { font-size: 13px; line-height: 1.7; color: #3a3a38; }
+  .cost-figure {
+    display: inline-block; margin-top: 12px;
+    padding: 6px 14px; border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px; font-weight: 500;
+  }
+
+  /* ── COMPARISON TABLE ────────────────────────── */
+  .table-section { padding: 52px 48px; background: var(--bg); }
+  .table-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 28px; letter-spacing: -0.3px;
+  }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cmp-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+    font-weight: 500; padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+    text-align: left; background: #f2f0ec;
+  }
+  .cmp-table td {
+    padding: 12px 14px; border-bottom: 1px solid #f0eeea;
+    color: #3a3a38; vertical-align: top; line-height: 1.5;
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table tr:hover td { background: #fafaf8; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 12px;
+    font-size: 10.5px; font-weight: 500; white-space: nowrap;
+  }
+  .b-data  { background:#dbeafe; color:#1d4ed8; }
+  .b-comp  { background:#ede9fe; color:#5b21b6; }
+  .b-nrg   { background:#fef3c7; color:#92400e; }
+  .b-time  { background:#d1fae5; color:#065f46; }
+  .b-infra { background:#fee2e2; color:#991b1b; }
+  .b-valid { background:#fce7f3; color:#9d174d; }
+
+  /* ── SUMMARY ─────────────────────────────────── */
+  .summary-section {
+    background: var(--dark); color: #fff;
+    padding: 56px 48px; position: relative; overflow: hidden;
+  }
+  .summary-section::before {
+    content: ''; position: absolute; right: -60px; bottom: -60px;
+    width: 380px; height: 380px; border-radius: 50%;
+    background: rgba(99,102,241,0.10);
+  }
+  .summary-section::after {
+    content: ''; position: absolute; left: 40%; top: -80px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: rgba(16,185,129,0.10);
+  }
+  .summary-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 900;
+    margin-bottom: 8px; letter-spacing: -0.5px;
+    position: relative; z-index: 1;
+  }
+  .summary-section h2 span { color: #a5b4fc; }
+  .summary-sub {
+    font-size: 14.5px; color: rgba(255,255,255,0.55);
+    max-width: 640px; line-height: 1.75;
+    margin-bottom: 36px; position: relative; z-index: 1;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px; margin-bottom: 40px; position: relative; z-index: 1;
+  }
+  .summary-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; padding: 20px;
+  }
+  .summary-card-icon { font-size: 22px; margin-bottom: 10px; }
+  .summary-card-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #e2e8f0; }
+  .summary-card-text { font-size: 12.5px; color: rgba(255,255,255,0.5); line-height: 1.65; }
+  .insight-list { position: relative; z-index: 1; }
+  .insight-item {
+    display: flex; align-items: flex-start;
+    gap: 12px; padding: 12px 0;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .insight-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #a5b4fc; flex-shrink: 0; margin-top: 5px;
+  }
+  .insight-text { font-size: 13.5px; color: rgba(255,255,255,0.65); line-height: 1.7; }
+  .insight-text strong { color: #e2e8f0; }
+
+  /* ── EXPLANATORY DOCUMENT ────────────────────── */
+  .explainer-section {
+    padding: 52px 48px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .explainer-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px; letter-spacing: -0.3px;
+  }
+  .explainer-body {
+    font-size: 14.5px; line-height: 1.85; color: #3a3a38;
+    max-width: 800px;
+  }
+  .explainer-body p + p { margin-top: 18px; }
+
+  /* ── FOOTER ──────────────────────────────────── */
+  .footer {
+    background: #111827;
+    padding: 18px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: rgba(255,255,255,0.3);
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .hero, .pipeline-section, .models-section, .cost-section,
+    .table-section, .summary-section, .explainer-section { padding-left: 24px; padding-right: 24px; }
+    .hero h1 { font-size: 32px; }
+    .footer { padding: 18px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Professional Portfolio · Artifact 04 · Mohammed Amer</div>
+  <h1>Explainable AI — <span>Transparency, Validation & Trust</span> in Large Language Models</h1>
+  <div class="hero-sub">
+    A visual exploration of why AI explainability matters, the key challenges facing models like GPT, Claude, Gemini, and LLaMA, and how leading organizations are working to make AI decisions interpretable, validated, and trustworthy.
+  </div>
+  <div class="hero-meta">
+    <span>Models Covered: <strong>GPT · Claude · Gemini · LLaMA</strong></span>
+    <span>Sections: <strong>05</strong></span>
+    <span>Focus Areas: <strong>XAI · Challenges · Validation · Techniques · Metrics</strong></span>
+  </div>
+</div>
+
+<!-- SECTION 01: CHALLENGES IN EXPLAINABILITY -->
+<div class="pipeline-section">
+  <div class="section-label">Section 01 · Core Challenges</div>
+  <h2>5 Key Obstacles to AI Explainability</h2>
+  <p class="pipeline-desc">Large language models are powerful precisely because they learn distributed representations across billions of parameters — but that same complexity makes their decisions nearly impossible to trace using conventional methods. These are the fundamental barriers researchers and practitioners face.</p>
+
+  <div class="pipeline-steps">
+
+    <!-- Challenge 1 -->
+    <div class="pipeline-step">
+      <div class="step-connector"></div>
+      <div class="step-num-col">
+        <div class="step-circle" style="background:#6366f1;">01</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Opacity & Complexity of Neural Networks</div>
+        <div class="step-text">LLMs operate as "black boxes" — predictions emerge from billions of parameter interactions that no human can manually trace. GPT-4's estimated 1.8 trillion parameters interact in non-linear ways across hundreds of transformer layers. There is no single, inspectable rule or decision tree; instead, knowledge and reasoning are distributed across the entire weight matrix. This fundamental architectural opacity is the root cause of most explainability challenges.</div>
+        <div class="step-tags">
+          <span class="tag" style="background:#ede9fe;color:#5b21b6;">Billions of Parameters</span>
+          <span class="tag" style="background:#ede9fe;color:#5b21b6;">Distributed Representations</span>
+          <span class="tag" style="background:#ede9fe;color:#5b21b6;">Non-linear Interactions</span>
+          <span class="tag" style="background:#ede9fe;color:#5b21b6;">Black Box Architecture</span>
+        </div>
+        <div class="step-cost" style="background:#ede9fe;color:#5b21b6;border-color:#c4b5fd;">
+          🔍 Impact: Outputs cannot be explained by examining individual components — only approximated post-hoc
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 2 -->
+    <div class="pipeline-step">
+      <div class="step-connector"></div>
+      <div class="step-num-col">
+        <div class="step-circle" style="background:#ef4444;">02</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Post-Hoc Explanations & Faithfulness Problem</div>
+        <div class="step-text">Most XAI techniques — like LIME (Local Interpretable Model-agnostic Explanations) and SHAP (Shapley Additive Explanations) — explain model outputs after the fact rather than revealing the actual decision mechanism. Research has shown these post-hoc explanations can be unfaithful: a model may generate a plausible-sounding explanation for an answer that was actually reached through entirely different internal reasoning. This gap between stated rationale and true computation is a critical trustworthiness problem in high-stakes settings like medicine and law.</div>
+        <div class="step-tags">
+          <span class="tag" style="background:#fee2e2;color:#991b1b;">LIME / SHAP</span>
+          <span class="tag" style="background:#fee2e2;color:#991b1b;">Faithfulness Gap</span>
+          <span class="tag" style="background:#fee2e2;color:#991b1b;">Saliency Maps</span>
+          <span class="tag" style="background:#fee2e2;color:#991b1b;">Confabulated Rationale</span>
+        </div>
+        <div class="step-cost" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;">
+          ⚠️ Impact: Explanations may look convincing but not reflect the true computation path
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 3 -->
+    <div class="pipeline-step">
+      <div class="step-connector"></div>
+      <div class="step-num-col">
+        <div class="step-circle" style="background:#f59e0b;">03</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Data Quality, Bias & Hidden Spurious Correlations</div>
+        <div class="step-text">LLMs trained on web-scale data absorb the biases, stereotypes, and factual errors present in that data. These correlations become encoded in model weights invisibly — a model may associate certain professions with particular genders, or certain ethnic groups with negative sentiment, without any explicit rule encoding that bias. Detecting and attributing these biases is extremely difficult because it requires understanding which training examples contributed to a specific output — a computation that is generally intractable at scale.</div>
+        <div class="step-tags">
+          <span class="tag" style="background:#fef3c7;color:#92400e;">Spurious Correlations</span>
+          <span class="tag" style="background:#fef3c7;color:#92400e;">Training Data Bias</span>
+          <span class="tag" style="background:#fef3c7;color:#92400e;">Data Attribution</span>
+          <span class="tag" style="background:#fef3c7;color:#92400e;">Invisible Encoding</span>
+        </div>
+        <div class="step-cost" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">
+          📊 Impact: Biased outputs in sensitive domains (healthcare, hiring, lending) carry legal and ethical risk
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 4 -->
+    <div class="pipeline-step">
+      <div class="step-connector"></div>
+      <div class="step-num-col">
+        <div class="step-circle" style="background:#10b981;">04</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Emergent Capabilities & Unpredictable Behavior at Scale</div>
+        <div class="step-text">As models grow larger, they exhibit emergent capabilities — abilities that appear suddenly and were not present in smaller versions, and that researchers did not deliberately train for. This makes it impossible to fully anticipate what a model can or will do before deployment. Chain-of-thought reasoning, multi-step arithmetic, and code generation all emerged unexpectedly with scale. These capabilities are difficult to explain because they were not designed — they arose from statistical pattern matching at a scale that produced qualitatively new behaviors.</div>
+        <div class="step-tags">
+          <span class="tag" style="background:#d1fae5;color:#065f46;">Emergent Abilities</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46;">Unpredictability</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46;">Scaling Laws</span>
+          <span class="tag" style="background:#d1fae5;color:#065f46;">Capability Discovery</span>
+        </div>
+        <div class="step-cost" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">
+          🔬 Impact: Neither designers nor users can anticipate all model behaviors, complicating safety assessment
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenge 5 -->
+    <div class="pipeline-step">
+      <div class="step-connector"></div>
+      <div class="step-num-col">
+        <div class="step-circle" style="background:#0ea5e9;">05</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Regulatory Gaps & Lack of Explainability Standards</div>
+        <div class="step-text">The EU AI Act, the U.S. Executive Order on AI, and sector-specific regulations (HIPAA, GDPR, FCRA) all require varying degrees of explainability and accountability for automated decision systems — but there is no universal standard for what "sufficient explanation" means for an LLM. Different industries demand different levels of interpretability: financial auditors need audit trails; clinicians need confidence intervals; judges need evidence chains. The absence of standardized metrics creates compliance ambiguity and inconsistent implementation across organizations.</div>
+        <div class="step-tags">
+          <span class="tag" style="background:#e0f2fe;color:#0369a1;">EU AI Act</span>
+          <span class="tag" style="background:#e0f2fe;color:#0369a1;">GDPR Art. 22</span>
+          <span class="tag" style="background:#e0f2fe;color:#0369a1;">HIPAA</span>
+          <span class="tag" style="background:#e0f2fe;color:#0369a1;">No Universal Standard</span>
+        </div>
+        <div class="step-cost" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">
+          ⚖️ Impact: Organizations face inconsistent compliance requirements with no industry-wide benchmark to meet
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pipeline-steps -->
+</div>
+
+<!-- SECTION 02: INDUSTRY TECHNIQUES BY ORGANIZATION -->
+<div class="models-section">
+  <div class="section-label">Section 02 · Industry Efforts</div>
+  <h2>Leading AI Organizations — XAI Approaches & Techniques</h2>
+  <p class="models-desc">OpenAI, Anthropic, Google DeepMind, and Meta AI are each investing significantly in explainability and interpretability research. Their approaches differ meaningfully in philosophy and method.</p>
+
+  <div class="models-grid">
+
+    <!-- OpenAI -->
+    <div class="model-card">
+      <div class="model-card-top">
+        <div class="model-logo" style="background:#10a37f1a;">🤖</div>
+        <div>
+          <div class="model-org">OpenAI</div>
+          <div class="model-name">GPT-4 / o1</div>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="stat-rows">
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Primary Approach</span>
+              <span class="stat-val">Chain-of-Thought</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:90%;background:#10a37f;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Interpretability Research</span>
+              <span class="stat-val">Sparse Autoencoders</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:72%;background:#10a37f;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Bias & Safety Evals</span>
+              <span class="stat-val">TruthfulQA, Evals Framework</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:80%;background:#10a37f;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Transparency Disclosure</span>
+              <span class="stat-val">Model Cards + System Card</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:68%;background:#10a37f;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-note">The o1 model series uses extended chain-of-thought reasoning, making intermediate steps visible. OpenAI's mechanistic interpretability team employs sparse autoencoders to map model features to human-interpretable concepts.</div>
+      <div class="model-accent" style="background:#10a37f;"></div>
+    </div>
+
+    <!-- Anthropic -->
+    <div class="model-card">
+      <div class="model-card-top">
+        <div class="model-logo" style="background:#d97f4a1a;">🧠</div>
+        <div>
+          <div class="model-org">Anthropic</div>
+          <div class="model-name">Claude</div>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="stat-rows">
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Primary Approach</span>
+              <span class="stat-val">Constitutional AI (CAI)</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:95%;background:#d97f4a;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Interpretability Research</span>
+              <span class="stat-val">Mechanistic Interp.</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:88%;background:#d97f4a;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Feature Understanding</span>
+              <span class="stat-val">Dictionary Learning</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:82%;background:#d97f4a;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Safety Philosophy</span>
+              <span class="stat-val">Alignment-First</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:92%;background:#d97f4a;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-note">Anthropic published landmark research in 2024 mapping millions of Claude's internal features to interpretable concepts using dictionary learning. Constitutional AI allows Claude to self-critique against explicit principles, making value alignment auditable.</div>
+      <div class="model-accent" style="background:#d97f4a;"></div>
+    </div>
+
+    <!-- Google DeepMind -->
+    <div class="model-card">
+      <div class="model-card-top">
+        <div class="model-logo" style="background:#4285f41a;">🔭</div>
+        <div>
+          <div class="model-org">Google DeepMind</div>
+          <div class="model-name">Gemini</div>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="stat-rows">
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Primary Approach</span>
+              <span class="stat-val">TCAV & Probing</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:78%;background:#4285f4;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Attention Research</span>
+              <span class="stat-val">Attention Visualization</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:70%;background:#4285f4;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Benchmark Evals</span>
+              <span class="stat-val">BIG-Bench, MMLU, HELM</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:85%;background:#4285f4;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Responsible AI</span>
+              <span class="stat-val">Responsible AI Practices Doc.</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:74%;background:#4285f4;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-note">Google pioneered TCAV (Testing with Concept Activation Vectors), which tests whether human-defined concepts (e.g., "zebra stripes") are encoded in specific layers. Gemini's evaluation suite spans over 57 academic benchmarks published publicly.</div>
+      <div class="model-accent" style="background:#4285f4;"></div>
+    </div>
+
+    <!-- Meta AI -->
+    <div class="model-card">
+      <div class="model-card-top">
+        <div class="model-logo" style="background:#0866ff1a;">🦙</div>
+        <div>
+          <div class="model-org">Meta AI</div>
+          <div class="model-name">LLaMA</div>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="stat-rows">
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Primary Approach</span>
+              <span class="stat-val">Open-Source Transparency</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:95%;background:#0866ff;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Interpretability</span>
+              <span class="stat-val">Community Research Access</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:88%;background:#0866ff;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Safety Framework</span>
+              <span class="stat-val">Llama Guard + CyberSec Eval</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:75%;background:#0866ff;"></div></div>
+          </div>
+          <div>
+            <div class="stat-row">
+              <span class="stat-key">Research Cards</span>
+              <span class="stat-val">Model Cards + Data Sheets</span>
+            </div>
+            <div class="stat-bar-wrap"><div class="stat-bar" style="width:80%;background:#0866ff;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-note">By releasing LLaMA weights publicly, Meta enables the global research community to probe model internals directly — generating more independent interpretability research than any closed model. Llama Guard provides a classifier layer for safety-policy enforcement with transparent labels.</div>
+      <div class="model-accent" style="background:#0866ff;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 03: VALIDATION & PERFORMANCE METRICS -->
+<div class="cost-section">
+  <div class="section-label">Section 03 · Validation & Performance Metrics</div>
+  <h2>How Validation & Metrics Build Trustworthy AI</h2>
+  <p class="cost-desc">Explainability without measurement is incomplete. Rigorous validation techniques and standardized performance metrics are the scaffolding that allow teams — and regulators — to verify that an AI model behaves as intended, reliably, and fairly.</p>
+
+  <div class="cost-grid">
+
+    <div class="cost-card">
+      <div class="cost-icon">📏</div>
+      <div class="cost-category">Metric 01</div>
+      <div class="cost-title">Benchmark Accuracy</div>
+      <div class="cost-text">Standardized test suites such as MMLU (57-subject knowledge), HumanEval (coding correctness), TruthfulQA (factual accuracy), and HellaSwag (commonsense reasoning) provide reproducible, comparable accuracy scores across models. These benchmarks are the primary evidence organizations publish to demonstrate model capability and reliability to the public and regulators.</div>
+      <div class="cost-figure" style="background:#ede9fe;color:#5b21b6;">GPT-4 MMLU: ~87% · Gemini Ultra: ~90% · Claude 3 Opus: ~86%</div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-icon">⚖️</div>
+      <div class="cost-category">Metric 02</div>
+      <div class="cost-title">Fairness & Bias Auditing</div>
+      <div class="cost-text">Fairness metrics measure whether model performance is equitable across demographic groups. Techniques include Equalized Odds (equal error rates across groups), Demographic Parity (equal positive-prediction rates), and Counterfactual Fairness (outputs unchanged when sensitive attributes change). Tools like IBM AI Fairness 360 and Google's What-If Tool automate this analysis across protected attributes including race, gender, and age.</div>
+      <div class="cost-figure" style="background:#dbeafe;color:#1d4ed8;">AI Fairness 360 · What-If Tool · Fairlearn · Aequitas</div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-icon">🎯</div>
+      <div class="cost-category">Metric 03</div>
+      <div class="cost-title">Calibration & Confidence</div>
+      <div class="cost-text">A well-calibrated model should be correct approximately 70% of the time when it claims 70% confidence. Calibration curves and Expected Calibration Error (ECE) measure this alignment between stated confidence and actual accuracy. Poorly calibrated models that express high confidence while being wrong are particularly dangerous in medical diagnostics, legal research, and financial forecasting where overconfidence has direct consequences.</div>
+      <div class="cost-figure" style="background:#d1fae5;color:#065f46;">ECE score · Platt Scaling · Temperature Calibration · Brier Score</div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-icon">🔄</div>
+      <div class="cost-category">Metric 04</div>
+      <div class="cost-title">Robustness & Adversarial Testing</div>
+      <div class="cost-text">Robustness evaluation tests whether model outputs remain consistent under small, semantically-equivalent input perturbations. Adversarial prompts — deliberately crafted inputs designed to trigger failure modes — are used in red-teaming exercises to find edge cases before deployment. Models that are highly accurate on benchmarks but brittle to paraphrase or input noise cannot be trusted in production environments where user inputs are unpredictable.</div>
+      <div class="cost-figure" style="background:#fef3c7;color:#92400e;">Adversarial NLI · PromptBench · TextFooler · Red-Teaming Frameworks</div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-icon">📋</div>
+      <div class="cost-category">Metric 05</div>
+      <div class="cost-title">Model Cards & Documentation</div>
+      <div class="cost-text">Model Cards, introduced by Mitchell et al. (2019), are standardized documentation artifacts that disclose a model's intended use, performance across subgroups, known limitations, and evaluation results. They are now required or strongly encouraged by major cloud platforms (Google Vertex AI, Hugging Face) and are becoming a baseline expectation in regulated industries. Model cards make model behavior auditable without requiring access to internal weights.</div>
+      <div class="cost-figure" style="background:#fce7f3;color:#9d174d;">Google Model Cards · Hugging Face Data Cards · Anthropic Usage Policy</div>
+    </div>
+
+    <div class="cost-card">
+      <div class="cost-icon">🔍</div>
+      <div class="cost-category">Metric 06</div>
+      <div class="cost-title">Human Evaluation & RLHF Feedback</div>
+      <div class="cost-text">Automated metrics alone cannot capture output quality for open-ended generation. Human evaluation panels rate model outputs on dimensions including helpfulness, harmlessness, coherence, and groundedness. These human preference signals feed directly into RLHF training. Ongoing human evaluation pipelines — run post-deployment — detect performance drift, emerging failure modes, and demographic disparities that automated metrics miss.</div>
+      <div class="cost-figure" style="background:#fee2e2;color:#991b1b;">RLHF · SteamSHP · Chatbot Arena (LMSYS) · Elo Ratings</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 04: REFERENCE TABLE -->
+<div class="table-section">
+  <div class="section-label">Section 04 · Reference</div>
+  <h2>XAI Techniques — Method, Purpose & Industry Application</h2>
+  <div style="overflow-x:auto;">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Technique / Method</th>
+          <th>Category</th>
+          <th>How It Works</th>
+          <th>Limitation</th>
+          <th>Used By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Chain-of-Thought (CoT) Prompting</td>
+          <td><span class="badge b-comp">Reasoning Trace</span></td>
+          <td>Model generates intermediate reasoning steps before final answer, making logic partially visible</td>
+          <td>Steps may not faithfully reflect internal computation</td>
+          <td>OpenAI (o1), Google (Gemini), Anthropic (Claude)</td>
+        </tr>
+        <tr>
+          <td>Attention Visualization</td>
+          <td><span class="badge b-data">Internal Probe</span></td>
+          <td>Highlights which input tokens receive highest attention weight at each layer during processing</td>
+          <td>Attention ≠ explanation; high attention ≠ causal importance</td>
+          <td>Google BERT research, academic XAI labs</td>
+        </tr>
+        <tr>
+          <td>LIME (Local Interpretable Model-agnostic Explanations)</td>
+          <td><span class="badge b-nrg">Post-Hoc</span></td>
+          <td>Fits a simple linear model around individual predictions using perturbed inputs to approximate local behavior</td>
+          <td>Unstable; different runs can give inconsistent explanations</td>
+          <td>Enterprise ML platforms (AWS, Azure ML)</td>
+        </tr>
+        <tr>
+          <td>SHAP (Shapley Additive Explanations)</td>
+          <td><span class="badge b-nrg">Post-Hoc</span></td>
+          <td>Uses game-theoretic Shapley values to assign each feature a contribution score to a prediction</td>
+          <td>Computationally expensive; assumes feature independence</td>
+          <td>Finance, healthcare AI auditing</td>
+        </tr>
+        <tr>
+          <td>TCAV (Testing with Concept Activation Vectors)</td>
+          <td><span class="badge b-data">Internal Probe</span></td>
+          <td>Tests whether human-defined concepts are linearly encoded in hidden layers using directional probes</td>
+          <td>Requires labeled concept examples; limited to linear relationships</td>
+          <td>Google Brain / DeepMind</td>
+        </tr>
+        <tr>
+          <td>Mechanistic Interpretability</td>
+          <td><span class="badge b-time">Deep Interp.</span></td>
+          <td>Reverse-engineers circuits and features within model weights to understand specific algorithms the model has learned</td>
+          <td>Extremely labor-intensive; scales poorly to frontier models</td>
+          <td>Anthropic, OpenAI alignment teams</td>
+        </tr>
+        <tr>
+          <td>Constitutional AI (CAI)</td>
+          <td><span class="badge b-valid">Alignment</span></td>
+          <td>Model self-critiques its own outputs against explicit principles and revises before final response</td>
+          <td>Principles must be carefully designed; model may still miss violations</td>
+          <td>Anthropic (Claude)</td>
+        </tr>
+        <tr>
+          <td>Red-Teaming & Adversarial Probing</td>
+          <td><span class="badge b-infra">Safety Eval</span></td>
+          <td>Human experts and automated tools deliberately attempt to elicit harmful or incorrect outputs to identify failure modes</td>
+          <td>Cannot exhaustively cover all possible inputs; attacker creativity matters</td>
+          <td>All major AI labs pre-deployment</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 05: SUMMARY -->
+<div class="summary-section">
+  <div class="section-label" style="color:rgba(255,255,255,0.35);">Section 05 · Summary</div>
+  <h2>Why <span>Explainability</span> Is the Foundation of Trustworthy AI</h2>
+  <div class="summary-sub">
+    As LLMs move from research labs into healthcare, finance, law, and logistics, the demand for explainable, auditable, and validated AI is no longer academic — it is regulatory, ethical, and commercial. Organizations that cannot explain their AI systems face legal exposure, user distrust, and deployment failure in regulated markets.
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-card-icon">🏥</div>
+      <div class="summary-card-title">High-Stakes Sectors Need XAI Now</div>
+      <div class="summary-card-text">Medical diagnosis, loan approval, and legal sentencing require explainable AI by law in many jurisdictions. A "black box" decision affecting someone's health or freedom is unacceptable — and increasingly illegal under EU AI Act and GDPR.</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-icon">🔬</div>
+      <div class="summary-card-title">Interpretability Is Still Unsolved</div>
+      <div class="summary-card-text">Despite significant investment, no organization has achieved full mechanistic understanding of a frontier LLM. The gap between what a model "knows" and what we can verify it knows remains the central open problem in AI safety and reliability.</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-icon">📊</div>
+      <div class="summary-card-title">Metrics Must Go Beyond Accuracy</div>
+      <div class="summary-card-text">Accuracy alone is insufficient. Trustworthy AI requires fairness metrics, calibration scores, robustness evaluations, and human preference data — all documented in model cards that are accessible to auditors and regulators.</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-icon">🌐</div>
+      <div class="summary-card-title">Open Models Democratize Scrutiny</div>
+      <div class="summary-card-text">Meta's open-source approach to LLaMA enables the global research community to independently probe, audit, and critique model behavior — providing a form of distributed explainability that no single organization's internal team can match.</div>
+    </div>
+  </div>
+
+  <div class="insight-list">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:4px;margin-top:8px;">Key Takeaways from This Analysis</div>
+    <div class="insight-item">
+      <div class="insight-dot"></div>
+      <div class="insight-text"><strong>Opacity is architectural, not accidental.</strong> The same distributed, high-dimensional representations that make LLMs powerful are precisely what make them opaque. There is no technical shortcut — explainability requires dedicated research investment, not just better prompting.</div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot"></div>
+      <div class="insight-text"><strong>Post-hoc explanations carry a faithfulness risk.</strong> LIME, SHAP, and attention visualization are approximations — useful tools, but not ground truth. Organizations deploying AI in regulated industries must understand this limitation and communicate it clearly to stakeholders.</div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot"></div>
+      <div class="insight-text"><strong>Validation is continuous, not a one-time event.</strong> Model behavior can drift post-deployment as data distributions shift. Ongoing human evaluation, adversarial testing, and benchmark re-runs are necessary to maintain reliability over a model's operational lifetime.</div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot"></div>
+      <div class="insight-text"><strong>For Transportation & Logistics professionals,</strong> the AI systems underpinning demand forecasting, route optimization, and carrier risk scoring are LLM-adjacent. Understanding XAI principles helps evaluate vendor claims, interpret model outputs critically, and ask the right questions during procurement or audit.</div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-dot"></div>
+      <div class="insight-text"><strong>Regulation is accelerating XAI investment.</strong> The EU AI Act (effective 2026) classifies many LLM-powered applications as high-risk, mandating transparency obligations. Organizations that build explainability infrastructure now will have a significant compliance advantage as regulations mature globally.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLANATORY DOCUMENT -->
+<div class="explainer-section">
+  <div class="section-label">Explanatory Document · Summary & Design Rationale</div>
+  <h2>About This Artifact</h2>
+  <div class="explainer-body">
+    <p>
+      This infographic explores Explainable AI (XAI) — one of the most critical and least resolved challenges in modern machine learning. As large language models like GPT, Claude, Gemini, and LLaMA are deployed in sectors where decisions carry life-altering consequences — healthcare, finance, law, and logistics — the inability to interpret or audit their reasoning creates meaningful risk for both organizations and the people they serve. The artifact is organized into five sections that move from problem definition through solutions: beginning with the five core obstacles to AI explainability (including architectural opacity, post-hoc faithfulness gaps, hidden biases, emergent behaviors, and regulatory ambiguity), then mapping the distinct approaches that OpenAI, Anthropic, Google DeepMind, and Meta AI are each taking to address these challenges, from Constitutional AI and mechanistic interpretability to open-source transparency and TCAV probing.
+    </p>
+    <p>
+      Validation and performance metrics are treated as an integral component of explainability — not a separate concern — because an explanation is only trustworthy if it can be verified against measurable outcomes. The artifact covers six categories of validation: benchmark accuracy, fairness and bias auditing, calibration, robustness testing, model documentation (Model Cards), and human evaluation through RLHF. The reference table in Section 04 provides practitioners with a decision-support tool for selecting appropriate XAI techniques given specific use cases and their known trade-offs. The design intentionally mirrors the visual system from the prior portfolio artifact (consistent typography, color vocabulary, section structure) to demonstrate range of subject matter while maintaining a coherent professional identity — reinforcing that strong AI literacy includes both the infrastructure behind models and the interpretability frameworks needed to use them responsibly.
+    </p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span><strong>Mohammed Amer</strong> · Professional Portfolio Artifact 04</span>
+  <span>Explainable AI: Transparency, Validation &amp; Trust · 2025</span>
+</div>
+
+</body>
+</html>
